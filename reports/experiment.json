@@ -3,14 +3,14 @@
   "model_id": null,
   "claim_id": "SCIAUDIT_REPLAY_AND_ROBUSTNESS",
   "repository": {
-    "commit": "b5a269d2b042fb205b180ea6310650887ce9ed5f",
+    "commit": "591ad0fcbb998480172aa3aafc0813f14896643a",
     "dirty": true
   },
   "command": [
     "C:\\Users\\yarik_temp\\AppData\\Local\\Programs\\Python\\Python313\\python.exe",
     "-B",
     "-c",
-    "import subprocess\nsubprocess.run(['C:\\\\Users\\\\yarik_temp\\\\AppData\\\\Local\\\\Programs\\\\Python\\\\Python313\\\\python.exe', '-B', 'run.py', '--method', 'baseline', '--backend', 'exchange', '--model', 'gpt-5.6-terra', '--exchange', 'outputs/baseline_exchange.jsonl', '--input', 'data/submission/inputs.jsonl', '--output', 'data/submission/llm_raw.jsonl'], check=True)\nsubprocess.run(['C:\\\\Users\\\\yarik_temp\\\\AppData\\\\Local\\\\Programs\\\\Python\\\\Python313\\\\python.exe', '-B', 'run.py', '--method', 'agent', '--backend', 'exchange', '--model', 'gpt-5.6-terra', '--exchange', 'outputs/agent_exchange.jsonl', '--input', 'data/submission/inputs.jsonl', '--output', 'data/submission/agent_raw.jsonl'], check=True)\nsubprocess.run(['C:\\\\Users\\\\yarik_temp\\\\AppData\\\\Local\\\\Programs\\\\Python\\\\Python313\\\\python.exe', '-B', 'run.py', '--method', 'agent', '--backend', 'exchange', '--model', 'gpt-5.6-terra', '--exchange', 'outputs/robustness_exchange.jsonl', '--input', 'data/robustness/inputs.jsonl', '--output', 'data/robustness/predictions.jsonl'], check=True)\nsubprocess.run(['C:\\\\Users\\\\yarik_temp\\\\AppData\\\\Local\\\\Programs\\\\Python\\\\Python313\\\\python.exe', '-B', 'scripts/score.py', '--pred', 'data/submission/agent_raw.jsonl', '--manifest', 'data/robustness/manifest.jsonl', '--variants', 'data/robustness/predictions.jsonl', '--allow-unreviewed'], check=True)"
+    "import subprocess\nsubprocess.run(['C:\\\\Users\\\\yarik_temp\\\\AppData\\\\Local\\\\Programs\\\\Python\\\\Python313\\\\python.exe', '-B', 'run.py', '--method', 'baseline', '--backend', 'exchange', '--model', 'gpt-5.6-terra', '--exchange', 'outputs/baseline_exchange.jsonl', '--input', 'data/submission/inputs.jsonl', '--output', 'data/submission/llm_raw.jsonl'], check=True)\nsubprocess.run(['C:\\\\Users\\\\yarik_temp\\\\AppData\\\\Local\\\\Programs\\\\Python\\\\Python313\\\\python.exe', '-B', 'run.py', '--method', 'agent', '--backend', 'exchange', '--model', 'gpt-5.6-terra', '--exchange', 'outputs/agent_exchange.jsonl', '--input', 'data/submission/inputs.jsonl', '--output', 'data/submission/agent_raw.jsonl'], check=True)\nsubprocess.run(['C:\\\\Users\\\\yarik_temp\\\\AppData\\\\Local\\\\Programs\\\\Python\\\\Python313\\\\python.exe', '-B', 'run.py', '--method', 'agent', '--backend', 'exchange', '--model', 'gpt-5.6-terra', '--exchange', 'outputs/robustness_exchange.jsonl', '--input', 'data/robustness/inputs.jsonl', '--output', 'data/robustness/predictions.jsonl'], check=True)\nsubprocess.run(['C:\\\\Users\\\\yarik_temp\\\\AppData\\\\Local\\\\Programs\\\\Python\\\\Python313\\\\python.exe', '-B', 'scripts/score.py', '--pred', 'data/submission/agent_raw.jsonl', '--manifest', 'data/robustness/manifest.jsonl', '--variants', 'data/robustness/predictions.jsonl'], check=True)"
   ],
   "environment": {
     "software": [
@@ -43,7 +43,7 @@
     "non_claims": [
       "No conclusion about correctness without agreed human gold.",
       "No generalization beyond these claims.",
-      "Variant semantic equivalence is not independently human-reviewed.",
+      "Does not establish preservation of every detail or search cue: some paraphrases add table locators and 8_02 omits the base-model relationship.",
       "Original model sampling settings and runtime identity are not verified; this recorded computation is deterministic replay."
     ]
   },
@@ -53,8 +53,8 @@
     "seed": null
   },
   "run": {
-    "started_at": "2026-12-01T20:46:11.028364+00:00",
-    "runtime_seconds": 15.953913999954239,
+    "started_at": "2026-12-01T21:14:01.707983+00:00",
+    "runtime_seconds": 14.468648899986874,
     "exit_status": 0,
     "status": "completed",
     "resource_limits": {
@@ -87,8 +87,8 @@
     },
     {
       "path": "data/robustness/manifest.jsonl",
-      "sha256": "79c0c2b033ef1730489e9ab6c2f9db51c55529d3e9c383a7313b6e76f11555cc",
-      "sha256_after": "79c0c2b033ef1730489e9ab6c2f9db51c55529d3e9c383a7313b6e76f11555cc"
+      "sha256": "a3289e5e69287394933014ef79df7b678680274ff8d3001a1f3b96c3a3aed057",
+      "sha256_after": "a3289e5e69287394933014ef79df7b678680274ff8d3001a1f3b96c3a3aed057"
     },
     {
       "path": "data/robustness/papers/5_format.json",
@@ -271,20 +271,20 @@
     "Agreement numerators independently recomputed with sorted unique evidence IDs.",
     "Completed per-claim logs match the archived response hashes."
   ],
-  "result": "Replay completed. Robustness comparisons are exploratory until human equivalence review; accuracy and human time are unavailable.",
+  "result": "Replay completed. Variant review is complete; accuracy and human time are unavailable without agreed human annotations.",
   "residual_risks": [
-    "No human gold or independent reviews.",
+    "No agreed human gold or independent claim reviews.",
     "Requested subagent model is recorded; actual runtime identity, temperature and seed are unavailable.",
     "Complete exchange prompts remain local; hashes and compact responses are archived here."
   ],
   "metrics": {
     "zero_denominator": "value is null when denominator is zero",
     "robustness": {
-      "status": "exploratory_unreviewed",
+      "status": "reviewed",
       "reviewed_variants": {
-        "numerator": 8,
+        "numerator": 16,
         "denominator": 16,
-        "value": 0.5
+        "value": 1.0
       },
       "transformations": {
         "claim_paraphrase": {
@@ -4555,10 +4555,10 @@
         "configuration": {
           "context_chars": 220000
         },
-        "started_at_utc": "2026-12-01T20:46:11.475913+00:00",
-        "duration_seconds": 4.919088,
+        "started_at_utc": "2026-12-01T21:14:02.068372+00:00",
+        "duration_seconds": 4.372441,
         "git": {
-          "head": "b5a269d2b042fb205b180ea6310650887ce9ed5f",
+          "head": "591ad0fcbb998480172aa3aafc0813f14896643a",
           "dirty": true
         },
         "versions": {
@@ -8041,10 +8041,10 @@
         "configuration": {
           "top_k": 8
         },
-        "started_at_utc": "2026-12-01T20:46:16.821538+00:00",
-        "duration_seconds": 3.203043,
+        "started_at_utc": "2026-12-01T21:14:06.932321+00:00",
+        "duration_seconds": 2.907318,
         "git": {
-          "head": "b5a269d2b042fb205b180ea6310650887ce9ed5f",
+          "head": "591ad0fcbb998480172aa3aafc0813f14896643a",
           "dirty": true
         },
         "versions": {
@@ -10164,10 +10164,10 @@
         "configuration": {
           "top_k": 8
         },
-        "started_at_utc": "2026-12-01T20:46:20.466357+00:00",
-        "duration_seconds": 2.935433,
+        "started_at_utc": "2026-12-01T21:14:10.516419+00:00",
+        "duration_seconds": 3.120183,
         "git": {
-          "head": "b5a269d2b042fb205b180ea6310650887ce9ed5f",
+          "head": "591ad0fcbb998480172aa3aafc0813f14896643a",
           "dirty": true
         },
         "versions": {

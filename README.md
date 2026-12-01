@@ -49,11 +49,11 @@ python run.py --method agent --backend exchange --model gpt-5.6-terra --exchange
 
 ## Устойчивость и оценка
 
-В `data/robustness/` находятся 16 вариантов восьми утверждений из статей 5 и 8. Для каждого отдельно меняется формулировка или форматирование статьи. При изменении форматирования сохраняются ID и последовательность непробельных токенов. Другой участник должен подтвердить эквивалентность и записать свое имя в manifest. До этого сравнение имеет статус предварительного.
+В `data/robustness/` находятся 16 вариантов восьми утверждений из статей 5 и 8. Для каждого отдельно меняется формулировка или форматирование статьи. При изменении форматирования сохраняются ID и последовательность непробельных токенов. Проверка всех вариантов завершена: перефразирования сопоставлены в русском переводе, правило форматирования одобрено участником и проверено кодом на каждом входе. В manifest записан проверяющий `participant_chat`. Статус сравнения `reviewed` относится к этой проверке; accuracy требует отдельной согласованной разметки.
 
 ```bash
 python run.py --method agent --backend exchange --model gpt-5.6-terra --exchange outputs/robustness_exchange.jsonl --input data/robustness/inputs.jsonl --output data/robustness/predictions.jsonl
-python scripts/score.py --pred data/submission/agent_raw.jsonl --manifest data/robustness/manifest.jsonl --variants data/robustness/predictions.jsonl --allow-unreviewed
+python scripts/score.py --pred data/submission/agent_raw.jsonl --manifest data/robustness/manifest.jsonl --variants data/robustness/predictions.jsonl
 ```
 
 Основной эксперимент требует 72 модельных задач. Устойчивость агента добавляет 48. Итого 120. Точные температуры и seed при запуске субагентов недоступны; не приписывайте им настройки API.
