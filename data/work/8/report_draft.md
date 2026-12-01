@@ -6,4 +6,4 @@ The methods disagree on 8_01 (baseline `warranted`, agent `overclaimed`) and 8_0
 
 Human review time and human correction cost are not available: `manual.jsonl`, independent reviews, and corrected annotations have not been completed. Do not report accuracy, precision/recall against human gold, or time savings from this slice.
 
-These predictions were generated against the paper extraction recorded in the existing experiment. The upstream fix pins Poppler 25.03.0, and its README notes that regenerated JSON hashes for papers 5 and 8 differ from the previous extraction. Revalidate evidence IDs against the regenerated `data/papers/8.json` before treating this slice as a final submission artifact; preserve raw predictions unchanged.
+The three papers were regenerated locally with `pdftotext 25.03.0`. Both raw prediction slices for 8_01–8_06 pass the project prediction validator against the regenerated article 8; their evidence IDs remain valid. Candidate annotation evidence IDs for article 8 and review evidence IDs for article 5 were also checked against the regenerated papers. Raw model outputs remain unchanged. Human review and annotation are still required.
