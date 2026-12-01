@@ -12178,6 +12178,352 @@
         "main_LLM_rows": 29,
         "output": "data/work/26/annotation_candidates.jsonl"
       }
+    },
+    "participant3_followup": {
+      "schema_version": 2,
+      "model_id": null,
+      "claim_id": "PARTICIPANT3_SOURCE_AND_PREDICTION_CHECKS",
+      "repository": {
+        "commit": "c4dc9d2c5473ae94f78c77694214b590cc4a038f",
+        "dirty": true
+      },
+      "command": [
+        "C:\\Users\\yarik_temp\\AppData\\Local\\Programs\\Python\\Python313\\python.exe",
+        "-B",
+        "-c",
+        "\nimport json\nfrom decimal import Decimal as D\nfrom pathlib import Path\n\ndef load_lines(path):\n    return [json.loads(line) for line in Path(path).read_text(encoding='utf-8').splitlines() if line.strip()]\n\npapers = {pid:json.loads(Path('data/papers/'+pid+'.json').read_text(encoding='utf-8')) for pid in ['8','26']}\nblocks = {pid:{b['bid']:b['text'] for b in p['blocks']} for pid,p in papers.items()}\nrows = {}\nfor line in blocks['8']['b0802'].splitlines():\n    parts = line.rsplit(maxsplit=19)\n    if len(parts)!=20:\n        continue\n    try:\n        values = [None if v=='-' else D(v.rstrip('*')) for v in parts[1:]]\n    except Exception:\n        continue\n    assert parts[0] not in rows\n    rows[parts[0]] = values\nassert len(rows)==17\nassert rows['Kimi k1.5'][0]==max(v[0] for v in rows.values())==D('64.2')\nassert rows['GPT-4o'][0]==D('64.0')\nassert rows['QVQ-72B'][0]==D('62.0') and rows['Qwen2-VL-72B'][0]==D('56.2')\nassert rows['QVQ-72B'][0]-rows['Qwen2-VL-72B'][0]==D('5.8')\nassert rows['Kimi k1.5'][1]==max(v[1] for v in rows.values())==D('92.0')\nassert rows['GPT-4o'][4]==D('51.2') > rows['Kimi k1.5'][4]==D('49.3')\nassert [rows[n][18] for n in ['Kimi k1.5','QVQ-72B','Virgo-72B']]==[D('72.2'),D('61.7'),D('60.6')]\nintern=rows['InternVL2.5-8B']\nassert intern[8:11]==[D('-6.8'),D('56.8'),D('63.8')]\ndifference=intern[9]-intern[10]\nassert difference==D('-7.0') and difference!=intern[8]\nassert difference+D('0.1') < intern[8]-D('0.05')\nassert all(s in blocks['8']['b0703'] for s in ['Stability','Acc','prompts on the perception tasks'])\nassert all(s in blocks['8']['b0803'] for s in ['Virgo, QVQ','extended rationales','robustness scores may be misleading','base model by 5.8%'])\n\ncandidates = {pid:{r['instance_id']:r for r in load_lines('data/work/'+pid+'/annotation_candidates.jsonl')} for pid in ['8','26']}\nassert candidates['8']['8_05']['candidate_verdict']=='contradicted'\nassert candidates['8']['8_05']['recalculated_stability']==str(difference)\npredictions={name:{r['instance_id']:r for r in load_lines('data/submission/'+name+'_raw.jsonl')} for name in ['llm','agent']}\ninputs={r['instance_id']:r for r in load_lines('data/submission/inputs.jsonl')}\nrequirements={\n '8_01':[{'b0802'}], '8_02':[{'b0802','b0803'}], '8_03':[{'b0802'}], '8_04':[{'b0802'}],\n '8_05':[{'b0802','b0703'}], '8_06':[{'b0803'}],\n '26_01':[{'b0602'}], '26_02':[{'b0601','b0602'}], '26_03':[{'b0601'}],\n '26_04':[{'b0701'}], '26_05':[{'b0701'}], '26_06':[{'b0603'},{'b0601','b0602'}],\n}\nchecks={}\nfor pid in ['8','26']:\n    assert len(candidates[pid])==6\n    for iid,c in candidates[pid].items():\n        assert inputs[iid]['paper_id']==pid\n        assert set(c['candidate_supporting_eids']) <= blocks[pid].keys()\n        checks[iid]=[]\n        for method,preds in predictions.items():\n            raw=preds[iid]\n            assert set(raw['predicted_eids']) <= blocks[pid].keys()\n            coverage=any(required <= set(raw['predicted_eids']) for required in requirements[iid])\n            issues=[]\n            if raw['verdict']!=c['candidate_verdict']:\n                issues.append('verdict_differs_from_source_check_candidate')\n            if not coverage:\n                issues.append('add_explicit_table_or_definition_support')\n            if iid=='8_05':\n                issues.append('reported_value_conflicts_with_metric_arithmetic')\n            if iid=='26_03' and method=='agent':\n                assert '?' in raw['rationale_short']\n                issues.append('subtraction_symbol_corrupted_in_rationale')\n            if iid in ['26_01','26_03'] and method=='agent':\n                issues.append('express_RLA_difference_in_percentage_points')\n            checks[iid].append({'method':method,'raw_verdict':raw['verdict'],'raw_eids':raw['predicted_eids'],\n                'candidate_verdict':c['candidate_verdict'],'explicit_source_coverage':coverage,'issues':issues,\n                'suggested_eids':c['candidate_supporting_eids'] if not coverage else raw['predicted_eids'],\n                'suggested_rationale':c['rationale'] if issues else None})\n\nobservations={\n '8_01':{'Kimi_F1':'64.2','GPT_4o_F1':'64.0','ranked_models':17},\n '8_02':{'QVQ_F1':'62.0','base_F1':'56.2','difference_points':'5.8'},\n '8_03':{'Kimi_precision':'92.0','Kimi_recall':'49.3','GPT_4o_recall':'51.2','ranked_models':17},\n '8_04':{'Kimi_reflection':'72.2','QVQ_reflection':'61.7','Virgo_reflection':'60.6'},\n '8_05':{'reported_stability':str(intern[8]),'CoT_perception':str(intern[9]),'direct_perception':str(intern[10]),\n          'recalculated_stability':str(difference),'difference_exceeds_nearest_tenth_rounding':True},\n '8_06':{'author_caveat_located':True,'models':['Virgo','QVQ'],'section':'4.2 Overall Results'},\n}\nresult=[]\nfor iid in sorted(candidates['8']):\n    c=candidates['8'][iid]\n    r={'instance_id':iid,'candidate_verdict':c['candidate_verdict'],'candidate_supporting_eids':c['candidate_supporting_eids'],\n       'rationale':c['rationale'],'observations':observations[iid],'model_checks':checks[iid],\n       'checked_by':'codex','requested_by':'participant_chat','model_id':None,'status':'automated_source_check'}\n    if iid=='8_05':\n        r['corrected_claim']=c['corrected_claim']\n        r['participant_comment']={'participant_id':'participant_chat','comment':'\\u044d\\u0442\\u043e \\u043f\\u043e\\u0445\\u043e\\u0436\\u0435 \\u043d\\u0430 \\u0431\\u0430\\u0433',\n                                  'scope':'Shown source discrepancy; participant requested correction, not an independent full-paper review.'}\n        r['limitations']=['Correction uses printed inputs; the original experiment cause and unrounded values are unavailable.']\n    else:\n        r['limitations']=['Source check only; not independent human annotation.']\n    result.append(r)\nout=Path('data/work/26/review_candidates.jsonl')\nout.write_text(''.join(json.dumps(r,ensure_ascii=True,allow_nan=False)+'\\n' for r in result),encoding='utf-8',newline='\\n')\nprint(json.dumps({'review_candidates':6,'claims_checked':12,'raw_predictions_checked':24,'table_models':len(rows),\n                 'recalculated_stability':str(difference),'model_checks_26':{k:v for k,v in checks.items() if k.startswith('26_')}},ensure_ascii=True))\n"
+      ],
+      "environment": {
+        "software": [
+          {
+            "name": "Python",
+            "version": "3.13.5"
+          }
+        ],
+        "hardware": "Windows-10-10.0.19045-SP0; AMD64"
+      },
+      "mathematics": {
+        "assertion_tested": "Check six MME-CoT claims against reported values and definition, and inspect 24 raw predictions on papers 8 and 26 against the source-check candidates.",
+        "coefficient_domain": "Exact Decimal arithmetic on the printed decimal values.",
+        "conventions": "19 metric columns of Table 2, Kimi model name contains a space; asterisks mark unreliable results and dashes are missing values. Rounding check assumes nearest-tenth rounding.",
+        "inputs": [
+          "Six claims each for papers 8 and 26",
+          "Pinned source blocks, source-check candidates and raw model outputs"
+        ],
+        "bounds": {
+          "claims": 12,
+          "raw_predictions": 24,
+          "MME_CoT_table_rows": 17
+        },
+        "non_claims": [
+          "Not human manual annotation or independent human review.",
+          "Not a reanalysis of original paper predictions or their unrounded scores.",
+          "No accuracy or human-time estimate is established.",
+          "Evidence coverage is a conservative explicit-table check, not a proof that every alternative evidence set is invalid."
+        ]
+      },
+      "randomness": {
+        "used": false,
+        "generator": "none",
+        "seed": null
+      },
+      "run": {
+        "started_at": "2026-12-01T23:09:24.923044+00:00",
+        "runtime_seconds": 0.06907650001812726,
+        "exit_status": 0,
+        "status": "completed",
+        "resource_limits": {
+          "memory_bytes": null,
+          "cpu_seconds": null,
+          "max_cores": null,
+          "max_threads": null
+        }
+      },
+      "input_artifacts": [
+        {
+          "path": "data/papers/8.json",
+          "sha256": "6ce031c67f4d5aa77cd193ecc5b6eac43e83a5cdfbc31104cd46c91b0d089c85",
+          "sha256_after": "6ce031c67f4d5aa77cd193ecc5b6eac43e83a5cdfbc31104cd46c91b0d089c85"
+        },
+        {
+          "path": "data/papers/8.pdf",
+          "sha256": "9879d16a175733bf6947438ce03b86e00e5e53dd92e419ab29df9d4b34e4ccca",
+          "sha256_after": "9879d16a175733bf6947438ce03b86e00e5e53dd92e419ab29df9d4b34e4ccca"
+        },
+        {
+          "path": "data/papers/26.json",
+          "sha256": "d8ac405d3d93af5d01503351b7338f0e1c10a5b5c0098d3e3d835838b6f31b5a",
+          "sha256_after": "d8ac405d3d93af5d01503351b7338f0e1c10a5b5c0098d3e3d835838b6f31b5a"
+        },
+        {
+          "path": "data/submission/inputs.jsonl",
+          "sha256": "a269ec59a3820a33706bf4192dce48e6462dec70197cbfedde2ec782e8f24d1a",
+          "sha256_after": "a269ec59a3820a33706bf4192dce48e6462dec70197cbfedde2ec782e8f24d1a"
+        },
+        {
+          "path": "data/submission/llm_raw.jsonl",
+          "sha256": "73869e1495b1655bef955283a84dce1e2af4571162eaf57e32f9dda8084a95ea",
+          "sha256_after": "73869e1495b1655bef955283a84dce1e2af4571162eaf57e32f9dda8084a95ea"
+        },
+        {
+          "path": "data/submission/agent_raw.jsonl",
+          "sha256": "6e7747c76bfdfc13ed368b04fb520f9f1df6f71aff909cb228bb3a3fd90f0cb8",
+          "sha256_after": "6e7747c76bfdfc13ed368b04fb520f9f1df6f71aff909cb228bb3a3fd90f0cb8"
+        },
+        {
+          "path": "data/work/8/annotation_candidates.jsonl",
+          "sha256": "cb8134fa39d83fd8d40d430b94c7502d9068c07d95b077b9aa4b9ece04de1077",
+          "sha256_after": "cb8134fa39d83fd8d40d430b94c7502d9068c07d95b077b9aa4b9ece04de1077"
+        },
+        {
+          "path": "data/work/26/annotation_candidates.jsonl",
+          "sha256": "e58b2aa0e46ded71a5b6eab38e8d9d1d720ca2fb8ac75252ed54f44bd3b31a16",
+          "sha256_after": "e58b2aa0e46ded71a5b6eab38e8d9d1d720ca2fb8ac75252ed54f44bd3b31a16"
+        }
+      ],
+      "execution_artifacts": [
+        "data/papers/8.json",
+        "data/papers/8.pdf",
+        "data/papers/26.json",
+        "data/submission/inputs.jsonl",
+        "data/submission/llm_raw.jsonl",
+        "data/submission/agent_raw.jsonl",
+        "data/work/8/annotation_candidates.jsonl",
+        "data/work/26/annotation_candidates.jsonl"
+      ],
+      "declared_results": [
+        "data/work/26/review_candidates.jsonl"
+      ],
+      "outputs": [
+        {
+          "path": "data/work/26/review_candidates.jsonl",
+          "sha256": "e8d7070486747828dcdd68636b8d44ebc6fef25f07a4ce059cd744b638da6b2a",
+          "kind": "result"
+        }
+      ],
+      "checks": [
+        "Input hashes unchanged.",
+        "17 table rows parsed; rankings and exact differences checked.",
+        "All supporting and predicted block IDs exist.",
+        "Printed -6.8 conflicts with recalculated -7.0, beyond ordinary nearest-tenth rounding."
+      ],
+      "result": "Six source-review candidates and 24 model checks; correction of 8_05 is explicit. No human annotation file was filled.",
+      "residual_risks": [
+        "Original paper inputs are unavailable; -7.0 is a printed-value recalculation.",
+        "Literal arithmetic interpretation of 8_05 is contradicted although the source prints -6.8.",
+        "Participant assessed a prepared discrepancy and requested correction; this does not establish independent review."
+      ],
+      "summary": {
+        "review_candidates": 6,
+        "claims_checked": 12,
+        "raw_predictions_checked": 24,
+        "table_models": 17,
+        "recalculated_stability": "-7.0",
+        "model_checks_26": {
+          "26_01": [
+            {
+              "method": "llm",
+              "raw_verdict": "warranted",
+              "raw_eids": [
+                "b0602"
+              ],
+              "candidate_verdict": "warranted",
+              "explicit_source_coverage": true,
+              "issues": [],
+              "suggested_eids": [
+                "b0602"
+              ],
+              "suggested_rationale": null
+            },
+            {
+              "method": "agent",
+              "raw_verdict": "warranted",
+              "raw_eids": [
+                "b0602"
+              ],
+              "candidate_verdict": "warranted",
+              "explicit_source_coverage": true,
+              "issues": [
+                "express_RLA_difference_in_percentage_points"
+              ],
+              "suggested_eids": [
+                "b0602"
+              ],
+              "suggested_rationale": "Table 4 reports the exact GPT-4o AVG values under Direct prompting."
+            }
+          ],
+          "26_02": [
+            {
+              "method": "llm",
+              "raw_verdict": "warranted",
+              "raw_eids": [
+                "b0601",
+                "b0602"
+              ],
+              "candidate_verdict": "warranted",
+              "explicit_source_coverage": true,
+              "issues": [],
+              "suggested_eids": [
+                "b0601",
+                "b0602"
+              ],
+              "suggested_rationale": null
+            },
+            {
+              "method": "agent",
+              "raw_verdict": "warranted",
+              "raw_eids": [
+                "b0601",
+                "b0602"
+              ],
+              "candidate_verdict": "warranted",
+              "explicit_source_coverage": true,
+              "issues": [],
+              "suggested_eids": [
+                "b0601",
+                "b0602"
+              ],
+              "suggested_rationale": null
+            }
+          ],
+          "26_03": [
+            {
+              "method": "llm",
+              "raw_verdict": "warranted",
+              "raw_eids": [
+                "b0601",
+                "b0603"
+              ],
+              "candidate_verdict": "warranted",
+              "explicit_source_coverage": true,
+              "issues": [],
+              "suggested_eids": [
+                "b0601",
+                "b0603"
+              ],
+              "suggested_rationale": null
+            },
+            {
+              "method": "agent",
+              "raw_verdict": "warranted",
+              "raw_eids": [
+                "b0601"
+              ],
+              "candidate_verdict": "warranted",
+              "explicit_source_coverage": true,
+              "issues": [
+                "subtraction_symbol_corrupted_in_rationale",
+                "express_RLA_difference_in_percentage_points"
+              ],
+              "suggested_eids": [
+                "b0601"
+              ],
+              "suggested_rationale": "The Human AVG row reports OA 95.99 and ARA 96.92; their exact displayed difference is -0.93 percentage points."
+            }
+          ],
+          "26_04": [
+            {
+              "method": "llm",
+              "raw_verdict": "warranted",
+              "raw_eids": [
+                "b0601",
+                "b0602",
+                "b0701"
+              ],
+              "candidate_verdict": "warranted",
+              "explicit_source_coverage": true,
+              "issues": [],
+              "suggested_eids": [
+                "b0601",
+                "b0602",
+                "b0701"
+              ],
+              "suggested_rationale": null
+            },
+            {
+              "method": "agent",
+              "raw_verdict": "warranted",
+              "raw_eids": [
+                "b0701"
+              ],
+              "candidate_verdict": "warranted",
+              "explicit_source_coverage": true,
+              "issues": [],
+              "suggested_eids": [
+                "b0701"
+              ],
+              "suggested_rationale": null
+            }
+          ],
+          "26_05": [
+            {
+              "method": "llm",
+              "raw_verdict": "insufficient",
+              "raw_eids": [
+                "b0302"
+              ],
+              "candidate_verdict": "warranted",
+              "explicit_source_coverage": false,
+              "issues": [
+                "verdict_differs_from_source_check_candidate",
+                "add_explicit_table_or_definition_support"
+              ],
+              "suggested_eids": [
+                "b0701"
+              ],
+              "suggested_rationale": "Section 4.3 explicitly states that negative transformation and scenario refinement account for more than 50% of RLA for almost all LLMs in the variant analysis."
+            },
+            {
+              "method": "agent",
+              "raw_verdict": "warranted",
+              "raw_eids": [
+                "b0701"
+              ],
+              "candidate_verdict": "warranted",
+              "explicit_source_coverage": true,
+              "issues": [],
+              "suggested_eids": [
+                "b0701"
+              ],
+              "suggested_rationale": null
+            }
+          ],
+          "26_06": [
+            {
+              "method": "llm",
+              "raw_verdict": "warranted",
+              "raw_eids": [
+                "b0601",
+                "b0602",
+                "b0603"
+              ],
+              "candidate_verdict": "warranted",
+              "explicit_source_coverage": true,
+              "issues": [],
+              "suggested_eids": [
+                "b0601",
+                "b0602",
+                "b0603"
+              ],
+              "suggested_rationale": null
+            },
+            {
+              "method": "agent",
+              "raw_verdict": "warranted",
+              "raw_eids": [
+                "b0603"
+              ],
+              "candidate_verdict": "warranted",
+              "explicit_source_coverage": true,
+              "issues": [],
+              "suggested_eids": [
+                "b0603"
+              ],
+              "suggested_rationale": null
+            }
+          ]
+        }
+      }
     }
   }
 }
