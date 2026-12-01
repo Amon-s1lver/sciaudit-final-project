@@ -9,6 +9,10 @@ from jsonschema import Draft202012Validator
 ROOT = Path(__file__).resolve().parents[1]
 
 
+def _reject_constant(value):
+    raise ValueError(f"non-finite JSON number: {value}")
+
+
 @lru_cache(maxsize=None)
 def _validator(schema_name):
     path = ROOT / "schemas" / f"{schema_name}.schema.json"
@@ -24,7 +28,7 @@ def validate_schema(schema_name, record):
 
 def load_paper(path):
     path = ROOT / path
-    paper = json.loads(path.read_text(encoding="utf-8"))
+    paper = json.loads(path.read_text(encoding="utf-8"), parse_constant=_reject_constant)
     validate_schema("paper", paper)
     ids = {block["bid"] for block in paper["blocks"]}
     if len(ids) != len(paper["blocks"]):
@@ -37,9 +41,11 @@ def read_jsonl(path):
         for line_number, line in enumerate(file, 1):
             if line.strip():
                 try:
-                    record = json.loads(line)
+                    record = json.loads(line, parse_constant=_reject_constant)
                 except json.JSONDecodeError as error:
                     raise ValueError(f"{path}:{line_number}: {error.msg}") from error
+                except ValueError as error:
+                    raise ValueError(f"{path}:{line_number}: {error}") from error
                 if not isinstance(record, dict):
                     raise ValueError(f"{path}:{line_number}: expected a JSON object")
                 yield record
