@@ -10,15 +10,44 @@ from pathlib import Path
 from tempfile import NamedTemporaryFile
 from urllib.request import urlopen
 
-from prepare_cub import paragraphs, prepare as prepare_cub
-
 ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+from scripts.prepare_cub import paragraphs, prepare as prepare_cub
+
 SOURCES = ROOT / "data/submission/paper_sources.jsonl"
 OUTPUT = ROOT / "data/papers"
 PAPER_IDS = ("5", "8", "26")
 CAPTION = re.compile(r"(Table|Figure) \d+[.:]")
 BLANK_LINE = re.compile(r"\n[ \t]*\n")
 HELLASWAG_TABLE_HEADER = re.compile(r"^\s*Chinese +English +AVG\s*$", re.MULTILINE)
+
+
+def load_sources(revision=None):
+    if revision is None:
+        text = SOURCES.read_text(encoding="utf-8-sig")
+    else:
+        if not re.fullmatch(r"[0-9a-fA-F]{7,40}", revision):
+            raise ValueError("--source-revision must be a Git commit hash (7 to 40 hex characters)")
+        try:
+            text = subprocess.run(
+                ["git", "show", f"{revision}:data/submission/paper_sources.jsonl"],
+                cwd=ROOT, check=True, capture_output=True, encoding="utf-8",
+            ).stdout
+        except (OSError, subprocess.CalledProcessError):
+            raise ValueError(f"cannot read paper sources from commit {revision}") from None
+    sources = {}
+    for line in text.splitlines():
+        if not line.strip():
+            continue
+        row = json.loads(line)
+        if not isinstance(row, dict) or row.get("paper_id") not in PAPER_IDS:
+            raise ValueError("paper sources must identify papers 5, 8 and 26")
+        if row["paper_id"] in sources:
+            raise ValueError(f"duplicate paper source: {row['paper_id']}")
+        sources[row["paper_id"]] = row
+    if set(sources) != set(PAPER_IDS):
+        raise ValueError("paper sources must include papers 5, 8 and 26")
+    return sources
 
 
 def verify_pdf(data, source):
@@ -120,6 +149,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--paper", choices=PAPER_IDS, help="prepare just this paper (default: all)")
     parser.add_argument("--pdf-dir", type=Path, default=OUTPUT, help="directory for the source PDFs")
+    parser.add_argument("--source-revision", help="read paper source settings from this Git commit")
     args = parser.parse_args()
 
     try:
@@ -131,10 +161,9 @@ def main():
             raise ValueError("could not identify pdftotext version")
         extractor = f"pdftotext {match.group(1)}"
         print(extractor)
-        sources = {
-            source["paper_id"]: source
-            for source in (json.loads(line) for line in SOURCES.read_text(encoding="utf-8").splitlines())
-        }
+        sources = load_sources(args.source_revision)
+        if args.source_revision:
+            print(f"Paper source revision: {args.source_revision}")
         for paper_id in (args.paper,) if args.paper else PAPER_IDS:
             source = sources[paper_id]
             if extractor != source["extractor"]:

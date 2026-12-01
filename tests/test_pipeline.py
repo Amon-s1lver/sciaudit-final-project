@@ -9,10 +9,12 @@ from argparse import Namespace
 from contextlib import redirect_stderr
 from pathlib import Path
 from tempfile import TemporaryDirectory
+from unittest.mock import patch
 
 from run import run
 from scripts.check_submission import check_submission
 from scripts.score import metrics, robustness
+from scripts.prepare_papers import load_sources
 from src.agent import run_agent
 from src.baseline import run_baseline
 from src.browser_client import BrowserClient, PendingResponse
@@ -22,6 +24,30 @@ from src.validation import validate_file
 
 ROOT = Path(__file__).resolve().parents[1]
 EXAMPLES = ROOT / "data" / "examples"
+
+
+class PaperSourceTests(unittest.TestCase):
+    def test_current_and_frozen_extractor_settings_are_selected_separately(self):
+        current = [{"paper_id": p, "extractor": "pdftotext 25.03.0"} for p in ("5", "8", "26")]
+        frozen = [dict(row, extractor="pdftotext 23.13.0") for row in current]
+        with TemporaryDirectory() as directory:
+            path = Path(directory) / "sources.jsonl"
+            path.write_text("\n".join(json.dumps(row) for row in current), encoding="utf-8")
+            with patch("scripts.prepare_papers.SOURCES", path):
+                self.assertEqual(load_sources(), {row["paper_id"]: row for row in current})
+                response = subprocess.CompletedProcess([], 0, stdout="\n".join(map(json.dumps, frozen)))
+                with patch("scripts.prepare_papers.subprocess.run", return_value=response):
+                    self.assertEqual(load_sources("54b5a89"), {row["paper_id"]: row for row in frozen})
+
+    def test_invalid_or_unavailable_source_revisions_fail_explicitly(self):
+        with patch("scripts.prepare_papers.subprocess.run") as call:
+            for revision in ("main", "abc123:path", "--help", ""):
+                with self.subTest(revision=revision), self.assertRaisesRegex(ValueError, "commit hash"):
+                    load_sources(revision)
+            call.assert_not_called()
+        with patch("scripts.prepare_papers.subprocess.run", side_effect=subprocess.CalledProcessError(1, "git")):
+            with self.assertRaisesRegex(ValueError, "cannot read paper sources"):
+                load_sources("deadbee")
 
 
 class ScriptedModel:

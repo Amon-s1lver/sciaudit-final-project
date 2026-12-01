@@ -8,17 +8,19 @@
 
 ## Установка и данные
 
-Нужны Python 3.10+ и Poppler с `pdftotext` в PATH. Версия извлечения зафиксирована в `paper_sources.jsonl`.
+Нужны Python 3.10+ и Poppler с `pdftotext` в PATH. Для воспроизведения опубликованного эксперимента используется версия 23.13.0 и снимок источников из коммита `54b5a89`:
 
 ```bash
 python -m pip install -r requirements.txt
-python scripts/prepare_papers.py
+python scripts/prepare_papers.py --source-revision 54b5a89
 python scripts/robustness.py
 python scripts/validate.py --kind input --path data/submission/inputs.jsonl
 python -m unittest discover -s tests -v
 ```
 
 Повторная подготовка устойчивости восстанавливает локальные тексты и сохраняет записи о проверке человеком в manifest. Если входы или состав вариантов изменились, скрипт требует новый `--output-dir`. Подробности извлечения: [data/papers/README.md](data/papers/README.md).
+
+Для новых запусков команда закрепила Poppler 25.03.0 в текущем `paper_sources.jsonl`; его выбирает `python scripts/prepare_papers.py` без `--source-revision`. Для статей 5 и 8 тексты двух версий различаются. Перед использованием прежней разметки с новым извлечением проверьте содержимое блоков и их ID. Сохраненные прогнозы относятся к прежним хешам текстов.
 
 ## Запуск через API
 
