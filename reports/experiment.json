@@ -3,8 +3,8 @@
   "model_id": null,
   "claim_id": "SCIAUDIT_REPLAY_AND_ROBUSTNESS",
   "repository": {
-    "commit": "5574d2261bc016b44e9d320eb15fe18c319dbfff",
-    "dirty": false
+    "commit": "f5139415a8e0867efe497e3efb8fa932564b152d",
+    "dirty": true
   },
   "command": [
     "C:\\Users\\yarik_temp\\AppData\\Local\\Programs\\Python\\Python313\\python.exe",
@@ -53,8 +53,8 @@
     "seed": null
   },
   "run": {
-    "started_at": "2026-12-01T12:31:12.702876+00:00",
-    "runtime_seconds": 8.960684199992102,
+    "started_at": "2026-12-01T18:34:35.044796+00:00",
+    "runtime_seconds": 9.05428739998024,
     "exit_status": 0,
     "status": "completed",
     "resource_limits": {
@@ -87,8 +87,8 @@
     },
     {
       "path": "data/robustness/manifest.jsonl",
-      "sha256": "0767c8c6c89ef20f2ecb689f72907419fdfcd8a5cf00066ebd90be0b991b14f2",
-      "sha256_after": "0767c8c6c89ef20f2ecb689f72907419fdfcd8a5cf00066ebd90be0b991b14f2"
+      "sha256": "b04e33ce04f9cd0fd6c4597592e8e459e1c94af208685bdba2437610dd91ade8",
+      "sha256_after": "b04e33ce04f9cd0fd6c4597592e8e459e1c94af208685bdba2437610dd91ade8"
     },
     {
       "path": "data/robustness/papers/5_format.json",
@@ -282,9 +282,9 @@
     "robustness": {
       "status": "exploratory_unreviewed",
       "reviewed_variants": {
-        "numerator": 0,
+        "numerator": 1,
         "denominator": 16,
-        "value": 0.0
+        "value": 0.0625
       },
       "transformations": {
         "claim_paraphrase": {
@@ -4555,11 +4555,11 @@
         "configuration": {
           "context_chars": 220000
         },
-        "started_at_utc": "2026-12-01T12:31:12.892384+00:00",
-        "duration_seconds": 2.437532,
+        "started_at_utc": "2026-12-01T18:34:35.238500+00:00",
+        "duration_seconds": 2.564743,
         "git": {
-          "head": "5574d2261bc016b44e9d320eb15fe18c319dbfff",
-          "dirty": false
+          "head": "f5139415a8e0867efe497e3efb8fa932564b152d",
+          "dirty": true
         },
         "versions": {
           "python": "3.13.5",
@@ -8041,11 +8041,11 @@
         "configuration": {
           "top_k": 8
         },
-        "started_at_utc": "2026-12-01T12:31:15.673096+00:00",
-        "duration_seconds": 1.932255,
+        "started_at_utc": "2026-12-01T18:34:38.105490+00:00",
+        "duration_seconds": 2.019967,
         "git": {
-          "head": "5574d2261bc016b44e9d320eb15fe18c319dbfff",
-          "dirty": false
+          "head": "f5139415a8e0867efe497e3efb8fa932564b152d",
+          "dirty": true
         },
         "versions": {
           "python": "3.13.5",
@@ -10164,11 +10164,11 @@
         "configuration": {
           "top_k": 8
         },
-        "started_at_utc": "2026-12-01T12:31:17.946014+00:00",
-        "duration_seconds": 1.917049,
+        "started_at_utc": "2026-12-01T18:34:40.480378+00:00",
+        "duration_seconds": 1.848023,
         "git": {
-          "head": "5574d2261bc016b44e9d320eb15fe18c319dbfff",
-          "dirty": false
+          "head": "f5139415a8e0867efe497e3efb8fa932564b152d",
+          "dirty": true
         },
         "versions": {
           "python": "3.13.5",
