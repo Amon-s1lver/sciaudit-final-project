@@ -6,4 +6,4 @@
 
 `review_candidates.jsonl` содержит AI-assisted сверку `5_01`-`5_06` по оригинальной публикации CUB: https://aclanthology.org/2026.acl-long.1151.pdf. Это не `reviews.jsonl`: проверяющий студент должен подтвердить каждый claim по PDF, указать реальные ID автора/ревьюера и только затем внести запись в submission.
 
-Ветка включает воспроизводимый скрипт `scripts/prepare_papers.py`, но локального `data/papers/8.json` здесь ещё нет. Для совпадения ID используй ровно указанную версию Poppler/pdftotext из `data/submission/paper_sources.jsonl`; не подменяй её файлом из старой распакованной папки.
+Полный текст `data/papers/8.json` не хранится в Git. В рабочем `paper_sources.jsonl` этой папки сохранена версия 23.13.0 исходного эксперимента. Эти материалы проверены на его текстах. Для восстановления используй `python scripts/prepare_papers.py --source-revision 54b5a89` с Poppler 23.13.0. Текущая настройка новых экспериментов в общем submission использует 25.03.0.
