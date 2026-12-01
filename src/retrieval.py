@@ -9,7 +9,7 @@ TOKEN = re.compile(r"[+-]?\d+(?:[.,]\d+)?%?|[^\W\d_]+", re.UNICODE)
 
 
 def _tokens(text):
-    text = unicodedata.normalize("NFKC", text).casefold().replace("−", "-")
+    text = unicodedata.normalize("NFKC", text).casefold().replace("\u2212", "-")
     text = re.sub(r"(?<=\w)-\s*\n\s*(?=\w)", "", text)
     return TOKEN.findall(text)
 

@@ -356,6 +356,10 @@ class ValidationTests(unittest.TestCase):
                 self.assertNotEqual(result.returncode, 0)
                 self.assertIn(diagnostic, result.stderr)
 
+        predictions.write_text('{"human_minutes": 1e999}\n', encoding="utf-8")
+        with self.assertRaisesRegex(ValueError, "Out of range float values"):
+            list(read_jsonl(predictions))
+
     def test_score_cli_groups_by_declared_paper_id(self):
         command = [
             sys.executable, str(ROOT / "scripts" / "score.py"),

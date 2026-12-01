@@ -11,7 +11,7 @@ PDF_SHA256 = "29d83c59a1fa6d2ca9ceb9068f6dc282207d768f649f64b827b2f589c4c20c1f"
 SOURCE = "https://aclanthology.org/2026.acl-long.1151/"
 TITLE = "CUB: Benchmarking Context Utilisation Techniques for Language Models"
 AUTHORS = [
-    "Lovisa Hagström", "Youna Kim", "Haeun Yu", "Sang-goo Lee",
+    "Lovisa Hagstr\u00f6m", "Youna Kim", "Haeun Yu", "Sang-goo Lee",
     "Richard Johansson", "Hyunsoo Cho", "Isabelle Augenstein",
 ]
 HEADING = re.compile(r"^(?:[1-7](?:\.\d+)? +\S|[A-I](?:\.\d+)? {2,}\S)")
@@ -107,7 +107,7 @@ def main():
     args = parser.parse_args()
     paper = prepare(args.pdf)
     args.output.parent.mkdir(parents=True, exist_ok=True)
-    args.output.write_text(json.dumps(paper, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    args.output.write_text(json.dumps(paper, ensure_ascii=True, indent=2) + "\n", encoding="utf-8")
     print(f"{len(paper['blocks'])} blocks, 33 PDF pages -> {args.output}")
 
 

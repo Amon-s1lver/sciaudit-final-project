@@ -42,6 +42,7 @@ def read_jsonl(path):
             if line.strip():
                 try:
                     record = json.loads(line, parse_constant=_reject_constant)
+                    json.dumps(record, allow_nan=False)
                 except json.JSONDecodeError as error:
                     raise ValueError(f"{path}:{line_number}: {error.msg}") from error
                 except ValueError as error:
