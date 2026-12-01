@@ -3,7 +3,7 @@
   "model_id": null,
   "claim_id": "SCIAUDIT_REPLAY_AND_ROBUSTNESS",
   "repository": {
-    "commit": "4b8229ef5c3ad13d0b2c63ffc28b7dce5ed3aa4e",
+    "commit": "1b5166bf91ef7f68e33bcd06ae409d511f5a9a2d",
     "dirty": true
   },
   "command": [
@@ -53,8 +53,8 @@
     "seed": null
   },
   "run": {
-    "started_at": "2026-12-01T20:12:37.710112+00:00",
-    "runtime_seconds": 14.68702910002321,
+    "started_at": "2026-12-01T20:18:28.965190+00:00",
+    "runtime_seconds": 13.62205200002063,
     "exit_status": 0,
     "status": "completed",
     "resource_limits": {
@@ -87,8 +87,8 @@
     },
     {
       "path": "data/robustness/manifest.jsonl",
-      "sha256": "9190d07f5ff48c872784cf03ceca3041f42a3e72ee653b226fb57f0f1cd8bc6d",
-      "sha256_after": "9190d07f5ff48c872784cf03ceca3041f42a3e72ee653b226fb57f0f1cd8bc6d"
+      "sha256": "cbecd2f35ce7c0283762826e65d39cb24eff4410c333a32acd93c652e6e43159",
+      "sha256_after": "cbecd2f35ce7c0283762826e65d39cb24eff4410c333a32acd93c652e6e43159"
     },
     {
       "path": "data/robustness/papers/5_format.json",
@@ -282,9 +282,9 @@
     "robustness": {
       "status": "exploratory_unreviewed",
       "reviewed_variants": {
-        "numerator": 4,
+        "numerator": 5,
         "denominator": 16,
-        "value": 0.25
+        "value": 0.3125
       },
       "transformations": {
         "claim_paraphrase": {
@@ -4555,10 +4555,10 @@
         "configuration": {
           "context_chars": 220000
         },
-        "started_at_utc": "2026-12-01T20:12:37.976914+00:00",
-        "duration_seconds": 4.276671,
+        "started_at_utc": "2026-12-01T20:18:29.228773+00:00",
+        "duration_seconds": 3.707226,
         "git": {
-          "head": "4b8229ef5c3ad13d0b2c63ffc28b7dce5ed3aa4e",
+          "head": "1b5166bf91ef7f68e33bcd06ae409d511f5a9a2d",
           "dirty": true
         },
         "versions": {
@@ -8041,10 +8041,10 @@
         "configuration": {
           "top_k": 8
         },
-        "started_at_utc": "2026-12-01T20:12:42.699052+00:00",
-        "duration_seconds": 3.256336,
+        "started_at_utc": "2026-12-01T20:18:33.398966+00:00",
+        "duration_seconds": 3.133088,
         "git": {
-          "head": "4b8229ef5c3ad13d0b2c63ffc28b7dce5ed3aa4e",
+          "head": "1b5166bf91ef7f68e33bcd06ae409d511f5a9a2d",
           "dirty": true
         },
         "versions": {
@@ -10164,10 +10164,10 @@
         "configuration": {
           "top_k": 8
         },
-        "started_at_utc": "2026-12-01T20:12:46.503102+00:00",
-        "duration_seconds": 3.069455,
+        "started_at_utc": "2026-12-01T20:18:37.055959+00:00",
+        "duration_seconds": 2.961061,
         "git": {
-          "head": "4b8229ef5c3ad13d0b2c63ffc28b7dce5ed3aa4e",
+          "head": "1b5166bf91ef7f68e33bcd06ae409d511f5a9a2d",
           "dirty": true
         },
         "versions": {
