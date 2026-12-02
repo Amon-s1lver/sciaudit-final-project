@@ -2,6 +2,23 @@
   "schema_version": 2,
   "model_id": null,
   "claim_id": "SCIAUDIT_REPLAY_AND_ROBUSTNESS",
+  "participant_confirmation": {
+    "participant_id": "participant_chat",
+    "date": "2026-12-02",
+    "source": "chat",
+    "confirmation": "Participant acknowledged their contribution to joint verification and asked to record it.",
+    "confirmed_participation": [
+      "Discussion of scientific conclusions and limitations",
+      "Comparison of eight paraphrases using Russian translations",
+      "Approval of the common formatting rule",
+      "Assessment of the shown 8_05 discrepancy and request to correct the arithmetic"
+    ],
+    "mechanical_checks_by": "codex",
+    "review_type": "joint_assisted_source_review",
+    "independent_full_paper_review_confirmed": false,
+    "human_minutes": null,
+    "error_free_guarantee_established": false
+  },
   "repository": {
     "commit": "591ad0fcbb998480172aa3aafc0813f14896643a",
     "dirty": true
