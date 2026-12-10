@@ -12542,5 +12542,258 @@
         }
       }
     }
+  },
+  "final_evaluation": {
+    "schema_version": 2,
+    "model_id": null,
+    "claim_id": "FINAL_SCIAUDIT_METRICS_REPRODUCTION",
+    "repository": {
+      "commit": "a497ca08571ead28b505f7a828419b0e41a9e787",
+      "dirty": true
+    },
+    "command": [
+      "C:\\Users\\yarik_temp\\AppData\\Local\\Programs\\Python\\Python313\\python.exe",
+      "-B",
+      "-c",
+      "\nimport json, subprocess, sys\nfrom pathlib import Path\n\ncheck=subprocess.run([sys.executable,'-B','scripts/check_submission.py','--data-dir','data/submission'],capture_output=True,text=True,check=True)\nresult={'submission_check':check.stdout.strip()}\nfor method in ['llm','agent']:\n    args=[sys.executable,'-B','scripts/score.py','--gold','data/submission/final_annotations.jsonl','--inputs','data/submission/inputs.jsonl',\n          '--pred','data/submission/'+method+'_raw.jsonl','--corrected','data/submission/'+method+'_corrected.jsonl']\n    result[method]=json.loads(subprocess.run(args,capture_output=True,text=True,check=True).stdout)\nargs=[sys.executable,'-B','scripts/score.py','--gold','data/submission/final_annotations.jsonl','--pred','data/submission/agent_raw.jsonl',\n      '--manifest','data/robustness/manifest.jsonl','--variants','data/robustness/predictions.jsonl']\nresult['robustness']=json.loads(subprocess.run(args,capture_output=True,text=True,check=True).stdout)['robustness']\ndef pair(x): return [x['numerator'],x['denominator']]\nexpected={'llm':{'all':[[14,18],[24,29],[24,32]],'5':[[4,6],[7,8],[7,12]],'8':[[5,6],[6,9],[6,8]],'26':[[5,6],[11,12],[11,12]]},\n          'agent':{'all':[[13,18],[21,29],[21,32]],'5':[[4,6],[9,9],[9,12]],'8':[[3,6],[5,13],[5,8]],'26':[[6,6],[7,7],[7,12]]}}\nfor method,groups in expected.items():\n    for group,counts in groups.items():\n        metrics=result[method]['overall'] if group=='all' else result[method]['by_paper'][group]\n        assert [pair(metrics[k]) for k in ['verdict_accuracy','evidence_micro_precision','evidence_micro_recall']]==counts\n    corrections=result[method]['corrections']\n    assert corrections['claims']==18 and corrections['human_minutes']==35.5\n    assert corrections['changed_evidence']==6\n    assert corrections['changed_verdicts']==(4 if method=='llm' else 5)\nrob=result['robustness']; assert rob['status']=='reviewed' and pair(rob['reviewed_variants'])==[16,16]\nfor name,counts in {'claim_paraphrase':[[7,8],[4,8]],'article_format':[[8,8],[8,8]]}.items():\n    values=rob['transformations'][name]\n    assert [pair(values[k]) for k in ['verdict_agreement','exact_evidence_agreement']]==counts\n    assert pair(values['accuracy_before'])==pair(values['accuracy_after'])==[4,8]\nout=Path('outputs/final_metrics_check.json'); out.parent.mkdir(exist_ok=True)\nout.write_text(json.dumps(result,ensure_ascii=True,indent=2,allow_nan=False)+'\\n',encoding='utf-8',newline='\\n')\nprint(json.dumps({'submission_complete':True,'claims':18,'baseline_accuracy':[14,18],'agent_accuracy':[13,18],\n                  'reviewed_variants':16,'published_count_tables_match':True,'model_requests':0}))\n"
+    ],
+    "environment": {
+      "software": [
+        {
+          "name": "Python",
+          "version": "3.13.5"
+        },
+        {
+          "name": "jsonschema",
+          "version": "4.25.1"
+        }
+      ],
+      "hardware": "Windows-10-10.0.19045-SP0; AMD64"
+    },
+    "mathematics": {
+      "assertion_tested": "Reproduce final metric counts reported in a497ca0, per-paper results, corrections, robustness and complete submission coverage.",
+      "coefficient_domain": "Exact integer numerators and denominators; displayed ratios use Python floating-point division.",
+      "conventions": "Gold uses agreed final annotations; evidence uses exact bid-set micro counts. Human minutes in corrected records are allocated shares of paired checks.",
+      "inputs": [
+        "18 claims, final annotations and both raw/corrected prediction sets",
+        "16 robustness variants and reviewed manifest",
+        "Expected count tables from report revision a497ca0"
+      ],
+      "bounds": {
+        "claims": 18,
+        "papers": 3,
+        "methods": 2,
+        "variants": 16,
+        "robustness_source_claims": 8
+      },
+      "non_claims": [
+        "No new model generation.",
+        "No independent per-method timing or labor-saving estimate.",
+        "No statistical significance or generalization beyond this dataset."
+      ]
+    },
+    "randomness": {
+      "used": false,
+      "generator": "none",
+      "seed": null
+    },
+    "run": {
+      "started_at": "2026-12-10T20:10:04.807082+00:00",
+      "runtime_seconds": 8.617880999998306,
+      "exit_status": 0,
+      "status": "completed",
+      "resource_limits": {
+        "memory_bytes": null,
+        "cpu_seconds": null,
+        "max_cores": null,
+        "max_threads": null
+      }
+    },
+    "input_artifacts": [
+      {
+        "path": "data/submission/agent_corrected.jsonl",
+        "sha256": "186108ca495f4ae66cb90c24ac4885a41a351be1e367784b8bf92aa88ce2a185",
+        "sha256_after": "186108ca495f4ae66cb90c24ac4885a41a351be1e367784b8bf92aa88ce2a185"
+      },
+      {
+        "path": "data/submission/agent_raw.jsonl",
+        "sha256": "6e7747c76bfdfc13ed368b04fb520f9f1df6f71aff909cb228bb3a3fd90f0cb8",
+        "sha256_after": "6e7747c76bfdfc13ed368b04fb520f9f1df6f71aff909cb228bb3a3fd90f0cb8"
+      },
+      {
+        "path": "data/submission/final_annotations.jsonl",
+        "sha256": "81bcaddc3fb91c08edbc0df2e7e796cec9adb9ba7bc1a89fcf3c4858c700810e",
+        "sha256_after": "81bcaddc3fb91c08edbc0df2e7e796cec9adb9ba7bc1a89fcf3c4858c700810e"
+      },
+      {
+        "path": "data/submission/inputs.jsonl",
+        "sha256": "a269ec59a3820a33706bf4192dce48e6462dec70197cbfedde2ec782e8f24d1a",
+        "sha256_after": "a269ec59a3820a33706bf4192dce48e6462dec70197cbfedde2ec782e8f24d1a"
+      },
+      {
+        "path": "data/submission/llm_corrected.jsonl",
+        "sha256": "ae6c89ccf77e8189cf8035c0a22a64f0e4c63dedc396a9c087296503061e10d5",
+        "sha256_after": "ae6c89ccf77e8189cf8035c0a22a64f0e4c63dedc396a9c087296503061e10d5"
+      },
+      {
+        "path": "data/submission/llm_raw.jsonl",
+        "sha256": "73869e1495b1655bef955283a84dce1e2af4571162eaf57e32f9dda8084a95ea",
+        "sha256_after": "73869e1495b1655bef955283a84dce1e2af4571162eaf57e32f9dda8084a95ea"
+      },
+      {
+        "path": "data/submission/manual.jsonl",
+        "sha256": "e1c716b9d7048ef30bf02452adceec1be53769eae6f37f2183d2f62e0fff1de3",
+        "sha256_after": "e1c716b9d7048ef30bf02452adceec1be53769eae6f37f2183d2f62e0fff1de3"
+      },
+      {
+        "path": "data/submission/paper_sources.jsonl",
+        "sha256": "c6f4edca5c42114316dbaea5a05b917a5223b9e648991a3bb493a5527181231f",
+        "sha256_after": "c6f4edca5c42114316dbaea5a05b917a5223b9e648991a3bb493a5527181231f"
+      },
+      {
+        "path": "data/submission/reviews.jsonl",
+        "sha256": "5ce76513389dd366275bd90b71f256abd838dc9b3ae1348402ef2cd02ad9d28b",
+        "sha256_after": "5ce76513389dd366275bd90b71f256abd838dc9b3ae1348402ef2cd02ad9d28b"
+      },
+      {
+        "path": "data/robustness/manifest.jsonl",
+        "sha256": "a3289e5e69287394933014ef79df7b678680274ff8d3001a1f3b96c3a3aed057",
+        "sha256_after": "a3289e5e69287394933014ef79df7b678680274ff8d3001a1f3b96c3a3aed057"
+      },
+      {
+        "path": "data/robustness/predictions.jsonl",
+        "sha256": "53866eaed80d1cbf21511a290708fc99660c2c826337a3c9c185396607d48dd6",
+        "sha256_after": "53866eaed80d1cbf21511a290708fc99660c2c826337a3c9c185396607d48dd6"
+      },
+      {
+        "path": "scripts/score.py",
+        "sha256": "b573394cd9a615b412f9a06fd41cbc84c81f9b0ed3c9606b266899e774dfe9d2",
+        "sha256_after": "b573394cd9a615b412f9a06fd41cbc84c81f9b0ed3c9606b266899e774dfe9d2"
+      },
+      {
+        "path": "scripts/check_submission.py",
+        "sha256": "68f8514a5865995b58a60fcb0d36dd725bbba1fcb9bfcd798c46a5709940d6e7",
+        "sha256_after": "68f8514a5865995b58a60fcb0d36dd725bbba1fcb9bfcd798c46a5709940d6e7"
+      },
+      {
+        "path": "src/paper_loader.py",
+        "sha256": "277d5604958dd50689ca94051ec2b3bf7bd711b5a1f8866a5161daabbacc6699",
+        "sha256_after": "277d5604958dd50689ca94051ec2b3bf7bd711b5a1f8866a5161daabbacc6699"
+      },
+      {
+        "path": "src/validation.py",
+        "sha256": "1e50d50c862e3ff11237a6605e829a684004f8402f4a8edae4f9ac681847be21",
+        "sha256_after": "1e50d50c862e3ff11237a6605e829a684004f8402f4a8edae4f9ac681847be21"
+      },
+      {
+        "path": "requirements.txt",
+        "sha256": "44ff0dc2f1e40311b8239e83146749ab9d9cee2a650e699f5464755d552ee20d",
+        "sha256_after": "44ff0dc2f1e40311b8239e83146749ab9d9cee2a650e699f5464755d552ee20d"
+      },
+      {
+        "path": "schemas/claim_input.schema.json",
+        "sha256": "244255988e9b4d30bd6b5324d482292a8a2c08b3cfb6e9f34844f3f44b2f527f",
+        "sha256_after": "244255988e9b4d30bd6b5324d482292a8a2c08b3cfb6e9f34844f3f44b2f527f"
+      },
+      {
+        "path": "schemas/paper.schema.json",
+        "sha256": "e656c76659e996e6f505f39b687610354a8c2f61a25322c55deaa318d84a96a1",
+        "sha256_after": "e656c76659e996e6f505f39b687610354a8c2f61a25322c55deaa318d84a96a1"
+      },
+      {
+        "path": "schemas/prediction.schema.json",
+        "sha256": "9eee36003502beea2e587dff93c69f92828e406a44630a295f22d853cc2660c6",
+        "sha256_after": "9eee36003502beea2e587dff93c69f92828e406a44630a295f22d853cc2660c6"
+      },
+      {
+        "path": "schemas/review.schema.json",
+        "sha256": "fcd1196c8f0a93cc703ba4ec332f28bad572d729f35fabeaa1c844a1ab4b2b1e",
+        "sha256_after": "fcd1196c8f0a93cc703ba4ec332f28bad572d729f35fabeaa1c844a1ab4b2b1e"
+      },
+      {
+        "path": "schemas/student_annotation.schema.json",
+        "sha256": "abd4518e489f838992489a7525dd0a845346b4af1413fab6c5dbd2fa7cb18d28",
+        "sha256_after": "abd4518e489f838992489a7525dd0a845346b4af1413fab6c5dbd2fa7cb18d28"
+      },
+      {
+        "path": "data/papers/5.json",
+        "sha256": "512b6f129d8a1c8d36f2927c5ee96f17a46de2e70923aa3aeb8f20ab14ea92bd",
+        "sha256_after": "512b6f129d8a1c8d36f2927c5ee96f17a46de2e70923aa3aeb8f20ab14ea92bd"
+      },
+      {
+        "path": "data/papers/8.json",
+        "sha256": "6ce031c67f4d5aa77cd193ecc5b6eac43e83a5cdfbc31104cd46c91b0d089c85",
+        "sha256_after": "6ce031c67f4d5aa77cd193ecc5b6eac43e83a5cdfbc31104cd46c91b0d089c85"
+      },
+      {
+        "path": "data/papers/26.json",
+        "sha256": "d8ac405d3d93af5d01503351b7338f0e1c10a5b5c0098d3e3d835838b6f31b5a",
+        "sha256_after": "d8ac405d3d93af5d01503351b7338f0e1c10a5b5c0098d3e3d835838b6f31b5a"
+      }
+    ],
+    "execution_artifacts": [
+      "data/submission/agent_corrected.jsonl",
+      "data/submission/agent_raw.jsonl",
+      "data/submission/final_annotations.jsonl",
+      "data/submission/inputs.jsonl",
+      "data/submission/llm_corrected.jsonl",
+      "data/submission/llm_raw.jsonl",
+      "data/submission/manual.jsonl",
+      "data/submission/paper_sources.jsonl",
+      "data/submission/reviews.jsonl",
+      "data/robustness/manifest.jsonl",
+      "data/robustness/predictions.jsonl",
+      "scripts/score.py",
+      "scripts/check_submission.py",
+      "src/paper_loader.py",
+      "src/validation.py",
+      "requirements.txt",
+      "schemas/claim_input.schema.json",
+      "schemas/paper.schema.json",
+      "schemas/prediction.schema.json",
+      "schemas/review.schema.json",
+      "schemas/student_annotation.schema.json",
+      "data/papers/5.json",
+      "data/papers/8.json",
+      "data/papers/26.json"
+    ],
+    "declared_results": [
+      "outputs/final_metrics_check.json"
+    ],
+    "outputs": [
+      {
+        "path": "outputs/final_metrics_check.json",
+        "sha256": "649598d809b23819b35c7b84814f319bc90d47258665a9de1e9fb1fb35bdc48e",
+        "kind": "result"
+      }
+    ],
+    "checks": [
+      "Complete submission check passed.",
+      "Both global and six per-paper metric rows match published exact counts.",
+      "Correction counts and allocated times match.",
+      "All 16 reviewed robustness results and before/after accuracies match.",
+      "Input hashes unchanged."
+    ],
+    "result": "Final report counts reproduced exactly with no new model requests.",
+    "residual_risks": [
+      "Human checks used assistant help and were not blind.",
+      "Small selected claim set; bid-set evaluation depends on annotation choices.",
+      "Generated local metric artifact is ignored by git; regenerate it using the recorded command."
+    ],
+    "summary": {
+      "submission_complete": true,
+      "claims": 18,
+      "baseline_accuracy": [
+        14,
+        18
+      ],
+      "agent_accuracy": [
+        13,
+        18
+      ],
+      "reviewed_variants": 16,
+      "published_count_tables_match": true,
+      "model_requests": 0
+    }
   }
 }
