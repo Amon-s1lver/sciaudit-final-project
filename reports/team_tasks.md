@@ -23,8 +23,8 @@
 | Файл в `data/submission/` | Заполнено | Не хватает |
 | --- | ---: | --- |
 | `manual.jsonl` | 12/18, CUB и HellaSwag-Pro | 6 записей статьи 8 |
-| `llm_corrected.jsonl` | 6/18, CUB | По 6 записей статей 8 и 26 |
-| `agent_corrected.jsonl` | 6/18, CUB | По 6 записей статей 8 и 26 |
+| `llm_corrected.jsonl` | 7/18, CUB и первый пункт HellaSwag-Pro | 6 записей статьи 8 и 5 статьи 26 |
+| `agent_corrected.jsonl` | 7/18, CUB и первый пункт HellaSwag-Pro | 6 записей статьи 8 и 5 статьи 26 |
 | `reviews.jsonl` | 0/18 | По 6 независимых проверок каждой статьи |
 | `final_annotations.jsonl` | 0/18 | Все 18 согласованных записей |
 
