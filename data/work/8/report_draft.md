@@ -16,10 +16,12 @@ These source comparisons were prepared with assistant help. The participant supp
 
 ## Independent review of CUB
 
-The participant manually checked Vladimir's six CUB annotations against the original paper and agreed with `warranted` for `5_01`-`5_06`. The review file records the locations checked. The disagreement between these manual labels and the corrected model outputs for `5_02` and `5_03` still needs joint resolution with Vladimir before final annotations are assembled.
+The participant manually checked Vladimir's six CUB annotations against the original paper and agreed with `warranted` for `5_01`-`5_06`. The review file records the locations checked. Later main commits `2df5087` and `d638a44` recorded the six CUB reviews and final `resolved` labels for `5_02` and `5_03`: `contradicted` and `overclaimed`. The original manual annotations remain unchanged.
 
 ## Implementation and remaining work
 
 The repository test suite passed: 20 tests. `src/llm_client.py`, `src/baseline.py`, `src/verification.py`, and `scripts/score.py` are present.
 
-Do not report final accuracy or evidence precision/recall yet. The team still needs to receive and agree the cross-review of `8_01`-`8_06`, resolve CUB `5_02` and `5_03`, and assemble independently reviewed `final_annotations.jsonl`. After that, run the score comparison and update the shared report.
+Do not report final accuracy or evidence precision/recall yet. The team still needs the cross-reviews of MME-CoT and HellaSwag-Pro and the remaining agreed final annotations. After that, run the score comparison and update the shared report.
+
+Integration on 10 December: these working records were copied into `data/submission/` with their decisions, evidence and rationales preserved. Each reported pair time is split equally between the two methods in the common files, matching the CUB and HellaSwag-Pro convention: 13.5 minutes per method. The working 27/0 allocation above remains unchanged. Neither allocation measures the methods separately. The six CUB review rows already present in main were not duplicated.

@@ -61,7 +61,22 @@ OA - точность на исходных вопросах. ARA - средня
 
 ### Независимое ревью MME-CoT
 
-В общей ручной разметке есть CUB и шесть решений BaffledHedgehog по HellaSwag-Pro. Ручные решения Арсения для `8_01`-`8_06` еще не получены. После их получения участник сверяет каждое решение с оригиналом MME-CoT и записывает согласие или разногласие с объяснением и местом в статье. `data/work/8/annotation_candidates.jsonl` и `data/work/26/review_candidates.jsonl` содержат предварительные машинные материалы, а не полученную ручную разметку Арсения.
+Получены ручные решения Арсения (`Ar2rito`) для `8_01`-`8_06` из коммита `4da1091`; они сохранены в `data/work/8/manual.jsonl` и общей разметке. Ниже исходные утверждения и объяснения Арсения приведены дословно. Для каждого пункта BaffledHedgehog сверяет решение с оригиналом и сообщает согласие либо разногласие, проверенное место и причину. Вердикты ревью заранее не заполняются.
+
+[Определение Stability, страница 7](https://raw.githubusercontent.com/mlresearch/v267/main/assets/jiang25n/jiang25n.pdf#page=7). [Таблица 2 и основные результаты, страница 8](https://raw.githubusercontent.com/mlresearch/v267/main/assets/jiang25n/jiang25n.pdf#page=8). [Обсуждение, страница 9](https://raw.githubusercontent.com/mlresearch/v267/main/assets/jiang25n/jiang25n.pdf#page=9).
+
+В MME-CoT подпись Table 2 находится над таблицей. Это другая статья, расположение подписей отличается от HellaSwag-Pro.
+
+| ID | Исходное утверждение | Решение Арсения, его объяснение и bid | Где сверять | Решение проверяющего |
+| --- | --- | --- | --- | --- |
+| 8_01 | Kimi k1.5 has the highest overall CoT quality F1 score on MME-CoT at 64.2, compared with 64.0 for GPT-4o. | `warranted`. Table 2 reports CoT-quality F1 of 64.2 for Kimi k1.5 and 64.0 for GPT-4o, with Kimi highest. `b0802`. | Страница 8, таблица 2, столбец F1 Score; сравнить весь столбец и строки Kimi k1.5, GPT-4o. | Ожидается. |
+| 8_02 | QVQ-72B improves the overall CoT quality F1 score by 5.8 points over its base model Qwen2-VL-72B, from 56.2 to 62.0. | `warranted`. Table 2 shows an F1 score of 62.0 for QVQ-72B and 56.2 for its base model Qwen2-VL-72B, a difference of 5.8 points. `b0802`. | Страница 8, таблица 2, F1 Score; происхождение QVQ от Qwen2-VL-72B описано в тексте раздела 4.2. | Ожидается. |
+| 8_03 | Kimi k1.5 has the highest overall CoT precision at 92.0, while GPT-4o has higher overall CoT recall than Kimi k1.5 (51.2 versus 49.3). | `warranted`. Table 2 reports the highest CoT precision for Kimi k1.5 (92.0); GPT-4o recall is 51.2 versus 49.3 for Kimi k1.5. `b0802`. | Страница 8, таблица 2, общие Precision и Recall. | Ожидается. |
+| 8_04 | Reflection quality scores are 72.2 for Kimi k1.5, 61.7 for QVQ-72B and 60.6 for Virgo-72B. | `warranted`. Table 2 lists reflection quality as 72.2 for Kimi k1.5, 61.7 for QVQ-72B, and 60.6 for Virgo-72B, matching the claim. `b0802`. | Страница 8, таблица 2, крайний правый столбец Reflection Quality. | Ожидается. |
+| 8_05 | InternVL2.5-8B has a stability score of -6.8, indicating worse perception performance with the CoT prompt than with the direct prompt. | `contradicted`. Table 2 prints Stability as -6.8 but reports CoT Perception 56.8 and Direct Perception 63.8. The paper defines Stability as CoT accuracy minus direct accuracy, which gives 56.8 - 63.8 = -7.0. The direction of worse perception under CoT is supported, but the stated exact value is inconsistent with the definition and displayed accuracies. `b0802`, `b0703`. | Страница 8, таблица 2, Stability и CoT/Direct Perception; страница 7, определение Stability. | Ожидается. |
+| 8_06 | The authors caution that robustness scores can be misleading for models such as QVQ and Virgo because they still produce long rationales under the direct prompt. | `warranted`. The authors state that Virgo and QVQ often ignore the direct prompt and produce extended rationales anyway, which can make their robustness scores misleading. `b0803`. | Страница 8, раздел 4.2, Overall Results: абзац о несоблюдении direct prompt моделями Virgo и QVQ. | Ожидается. |
+
+Машинные кандидаты в `data/work/8/annotation_candidates.jsonl` и `data/work/26/review_candidates.jsonl` остаются отдельными материалами; они не подменяют решения проверяющего.
 
 ### Перенос в JSONL
 
