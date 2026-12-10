@@ -1,11 +1,25 @@
 # Participant 2 report draft: MME-CoT
 
-For claims 8_01-8_06, the baseline and agent raw outputs agree on the verdict for 4/6 claims and on the exact evidence-ID set for 2/6. This is inter-method agreement only; without agreed human annotations it is not accuracy.
+## Manual annotations
 
-The methods disagree on 8_01 (baseline `warranted`, agent `overclaimed`) and 8_04 (baseline `warranted`, agent `insufficient`). They agree on the other four verdicts. The agent's evidence set differs from baseline on 8_01, 8_03, 8_04, and 8_05.
+The participant completed source checks for `8_01`-`8_06`: five claims are `warranted`; `8_05` is `contradicted` because Table 2 prints Stability as `-6.8`, while the stated definition and displayed perception values give `56.8 - 63.8 = -7.0`. The negative direction is supported, but the exact printed value conflicts with the displayed inputs. Total reported manual annotation time: 8 minutes.
 
-For 8_05, the recalculated stability is -7.0 percentage points: 56.8 - 63.8 under the paper's stated definition. Table 2 and the discussion instead print -6.8. Both raw methods repeat the inconsistent reported value; baseline incorrectly presents it as the result of subtraction. The source-check candidate now marks the original numerical claim as `contradicted` and provides a corrected claim. This is a correction based on printed values, not a reconstruction of the paper's underlying predictions. Frozen experimental inputs and raw outputs retain their original contents.
+## Corrections to model outputs
 
-Human review time and human correction cost are not available: `manual.jsonl`, independent reviews, and corrected annotations have not been completed. Do not report accuracy, precision/recall against human gold, or time savings from this slice.
+All six baseline outputs and all six agent outputs were checked against MME-CoT Table 2 and its accompanying discussion. The raw output files remain unchanged. Corrected records are in `llm_corrected.jsonl` and `agent_corrected.jsonl`.
 
-The three papers were regenerated locally with `pdftotext 25.03.0`. Both raw prediction slices for 8_01-8_06 pass the project prediction validator against the regenerated article 8; their evidence IDs remain valid. Candidate annotation evidence IDs for article 8 and review evidence IDs for article 5 were also checked against the regenerated papers. Raw model outputs remain unchanged. Human review and annotation are still required.
+- Baseline: retain `8_01`-`8_03` and `8_06`; replace the evidence for `8_04` with Table 2 (`b0802`); change `8_05` to `contradicted` and explain the printed-value arithmetic mismatch.
+- Agent: change `8_01` from `overclaimed` to `warranted` using Table 2; retain `8_02`; cite Table 2 directly for `8_03`; change `8_04` from `insufficient` to `warranted` using Table 2; change `8_05` to `contradicted`; retain `8_06`.
+- Pair-check time was recorded once per claim: `8_01` 4 min, `8_02` 4 min, `8_03` 5 min, `8_04` 3 min, `8_05` 6 min, `8_06` 5 min; total 27 minutes. The corrected agent rows carry `0.0` so pair time is not counted twice.
+
+These source comparisons were prepared with assistant help. The participant supplied the actual pair-check times. The paper's Table 2 and discussion are the source for the corrections; for `8_05`, the source itself contains an internal mismatch between the reported Stability and the displayed values.
+
+## Independent review of CUB
+
+The participant manually checked Vladimir's six CUB annotations against the original paper and agreed with `warranted` for `5_01`-`5_06`. The review file records the locations checked. The disagreement between these manual labels and the corrected model outputs for `5_02` and `5_03` still needs joint resolution with Vladimir before final annotations are assembled.
+
+## Implementation and remaining work
+
+The repository test suite passed: 20 tests. `src/llm_client.py`, `src/baseline.py`, `src/verification.py`, and `scripts/score.py` are present.
+
+Do not report final accuracy or evidence precision/recall yet. The team still needs to receive and agree the cross-review of `8_01`-`8_06`, resolve CUB `5_02` and `5_03`, and assemble independently reviewed `final_annotations.jsonl`. After that, run the score comparison and update the shared report.
